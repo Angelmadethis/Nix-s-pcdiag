@@ -45,6 +45,16 @@ public sealed class DriverCheck : EventLogDiagnosticCheck
         var severity = analysis.MaxSeverity;
         var status = severity == DiagnosticSeverity.Healthy ? DiagnosticStatus.Passed : DiagnosticStatus.Finding;
 
+        // A single TDR event is informational, not suspicious
+        if (severity == DiagnosticSeverity.Suspicious && analysis.Patterns.Count == 0)
+        {
+            var tdrCategory = analysis.Categories.FirstOrDefault(c => c.Category == EventCategory.DisplayGpu);
+            if (tdrCategory is not null && tdrCategory.Count == 1)
+            {
+                severity = DiagnosticSeverity.Info;
+            }
+        }
+
         return BuildResult(
             severity,
             status,
@@ -204,11 +214,21 @@ public sealed class DriverCheck : EventLogDiagnosticCheck
     }
 
     private static double ComputeConfidence(EventLogAnalysis analysis)
-        => analysis.MaxSeverity switch
+    {
+        // Single TDR event with no pattern - low confidence
+        if (analysis.MaxSeverity == DiagnosticSeverity.Suspicious && analysis.Patterns.Count == 0)
+        {
+            var tdrCategory = analysis.Categories.FirstOrDefault(c => c.Category == EventCategory.DisplayGpu);
+            if (tdrCategory is not null && tdrCategory.Count == 1)
+                return 0.4;
+        }
+
+        return analysis.MaxSeverity switch
         {
             DiagnosticSeverity.Healthy => 0.9,
             DiagnosticSeverity.Suspicious => 0.5,
             DiagnosticSeverity.Warning => 0.6,
             _ => 0.6
         };
+    }
 }

@@ -3,8 +3,9 @@ namespace PCDiag.Net.Tcp;
 public enum TcpConnectionsHealth
 {
     Healthy = 0,
-    Elevated = 1,
-    Warning = 2
+    Info = 1,
+    Elevated = 2,
+    Warning = 3
 }
 
 public enum TcpConnectionsFlag
@@ -48,6 +49,11 @@ public static class TcpConnectionsClassifier
         {
             flags.Add(TcpConnectionsFlag.TimeWaitElevated);
             health = Worst(health, TcpConnectionsHealth.Elevated);
+        }
+        else if (timeWaitFraction >= 0.05)
+        {
+            flags.Add(TcpConnectionsFlag.TimeWaitElevated);
+            health = Worst(health, TcpConnectionsHealth.Info);
         }
 
         if (summary.CloseWait > options.CloseWaitWarning)

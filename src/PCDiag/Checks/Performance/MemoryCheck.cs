@@ -186,6 +186,7 @@ public sealed class MemoryCheck : DiagnosticCheck
             MemoryVerdict.Suspicious => DiagnosticSeverity.Suspicious,
             MemoryVerdict.Warning => DiagnosticSeverity.Warning,
             MemoryVerdict.Critical => DiagnosticSeverity.Critical,
+            MemoryVerdict.Info => DiagnosticSeverity.Info,
             _ => DiagnosticSeverity.Healthy
         };
 }

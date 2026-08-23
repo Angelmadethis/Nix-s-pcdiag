@@ -67,6 +67,7 @@ public sealed class TcpConnectionsCheck : DiagnosticCheck
         {
             PCDiag.Net.Tcp.TcpConnectionsHealth.Warning => (DiagnosticSeverity.Warning, DiagnosticStatus.Finding),
             PCDiag.Net.Tcp.TcpConnectionsHealth.Elevated => (DiagnosticSeverity.Suspicious, DiagnosticStatus.Finding),
+            PCDiag.Net.Tcp.TcpConnectionsHealth.Info => (DiagnosticSeverity.Info, DiagnosticStatus.Finding),
             _ => (DiagnosticSeverity.Healthy, DiagnosticStatus.Passed)
         };
     }

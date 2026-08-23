@@ -78,6 +78,7 @@ public sealed class TcpHealthCheck : DiagnosticCheck, IFixableCheck
         {
             PCDiag.Net.Tcp.TcpHealthVerdict.Warning => (DiagnosticSeverity.Warning, DiagnosticStatus.Finding),
             PCDiag.Net.Tcp.TcpHealthVerdict.Suspicious => (DiagnosticSeverity.Suspicious, DiagnosticStatus.Finding),
+            PCDiag.Net.Tcp.TcpHealthVerdict.Info => (DiagnosticSeverity.Info, DiagnosticStatus.Finding),
             _ => (DiagnosticSeverity.Healthy, DiagnosticStatus.Passed)
         };
     }
@@ -107,7 +108,7 @@ public sealed class TcpHealthCheck : DiagnosticCheck, IFixableCheck
             notes.Add("TCP window-size registry values that disable auto-tuning are set");
 
         if (assessment.Flags.Contains(PCDiag.Net.Tcp.TcpHealthFlag.TcpTimedWaitDelayLow))
-            notes.Add("TcpTimedWaitDelay is set unusually low");
+            notes.Add("TcpTimedWaitDelay is set below 30 seconds (informational — this is often intentional)");
 
         if (assessment.Flags.Contains(PCDiag.Net.Tcp.TcpHealthFlag.MaxUserPortLow))
             notes.Add("MaxUserPort is set below 5000, limiting concurrent connections");
@@ -387,6 +388,7 @@ public sealed class TcpHealthCheck : DiagnosticCheck, IFixableCheck
         {
             causes.Add("Packet loss: poor Wi-Fi signal, congestion, or a faulty cable/port.");
             causes.Add("An outdated or misbehaving network driver.");
+            causes.Add("High network load or congestion (retransmissions can increase under heavy traffic without indicating a fault).");
         }
         if (assessment.Flags.Contains(PCDiag.Net.Tcp.TcpHealthFlag.ConnectionFailuresHigh)
             || assessment.Flags.Contains(PCDiag.Net.Tcp.TcpHealthFlag.ConnectionFailuresElevated))

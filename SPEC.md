@@ -1,8 +1,8 @@
 # PCDiag — Master Specification & Architecture Plan
 
-> **Document Status:** Phase 14 Complete  
+> **Document Status:** Phase 15 Complete  
 > **Date:** 2026-08-22  
-> **Version:** 1.11  
+> **Version:** 1.12  
 
 ---
 
@@ -893,6 +893,36 @@ DiagnosticResult
 - Detail view shows "RELATED FINDINGS" section listing which correlations the current check participates in.
 
 **Tests:** +26 new (CorrelationEngineTests: 12 tests for engine + all rule patterns; CorrelationConflictTests: 8 tests for conflict suppression; existing test files updated) — 578 total. All passing.
+
+---
+
+### Phase 15 — False Positive Reduction ✅ Complete
+
+**Objective:** audit all diagnostics to ensure warnings require meaningful evidence, normal Windows behavior is reported as INFO (not Suspicious), and confidence levels reflect uncertainty.
+
+**Changes:**
+
+**TcpHealthCheck (NET-TCP-001):**
+- Added `Info` verdict to `TcpHealthVerdict` enum (value 1, between Healthy and Suspicious).
+- Changed `TcpTimedWaitDelayLow` from Suspicious to Info — this is often an intentional optimization, not a problem.
+- Added congestion context to retransmission findings in the "possible causes" list: high network load can increase retransmissions without indicating a fault.
+- Summary text now explains that TcpTimedWaitDelay below 30s is informational.
+
+**TcpConnectionsCheck (NET-CONN-001):**
+- Added `Info` verdict to `TcpConnectionsHealth` enum (value 1).
+- Added new threshold: TIME_WAIT at 5-25% of dynamic port pool → Info (was previously only flagged at25%+). This catches moderate TIME_WAIT accumulation that's worth noting but not alarming.
+- `MapHealth` now maps Info → `DiagnosticSeverity.Info, DiagnosticStatus.Finding`.
+
+**MemoryCheck (PERF-MEM-001):**
+- Added `Info` verdict to `MemoryVerdict` enum (value 1).
+- When available memory is below 15% but commit ratio is healthy (< 70%), verdict is now Info instead of Suspicious. Windows uses standby cache by design; low available memory with healthy commit ratio is often just cache usage, not pressure.
+- Added new Info threshold: available memory between 15-25% → Info (was previously Healthy).
+
+**DriverCheck (HW-DRV-001):**
+- Single TDR event with no repeating pattern now reports as Info (was Suspicious). TDR events are common once; repetition is the real concern.
+- Confidence for single TDR events lowered to 0.4 (was 0.5).
+
+**Tests:** +3 test file updates (TcpHealthClassifierTests: renamed test to reflect Info verdict; MemoryClassifierTests: updated boundary expectations for new Info thresholds; existing tests unchanged) — 571 total. All passing.
 
 ---
 

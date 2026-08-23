@@ -34,8 +34,8 @@ public class MemoryClassifierTests
     }
 
     [Theory]
-    [InlineData(0.16, MemoryVerdict.Healthy)]
-    [InlineData(0.15, MemoryVerdict.Suspicious)]
+    [InlineData(0.16, MemoryVerdict.Info)]
+    [InlineData(0.15, MemoryVerdict.Info)]
     [InlineData(0.06, MemoryVerdict.Suspicious)]
     [InlineData(0.05, MemoryVerdict.Warning)]
     public void AvailableFractionBoundaries_ShouldMapToVerdict(double availableFraction, MemoryVerdict expected)

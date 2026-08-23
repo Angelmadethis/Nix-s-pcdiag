@@ -3,8 +3,9 @@ namespace PCDiag.Net.Tcp;
 public enum TcpHealthVerdict
 {
     Healthy = 0,
-    Suspicious = 1,
-    Warning = 2
+    Info = 1,
+    Suspicious = 2,
+    Warning = 3
 }
 
 public enum TcpHealthFlag
@@ -103,7 +104,7 @@ public static class TcpHealthClassifier
         if (config.TcpTimedWaitDelay is int twd && twd < 30)
         {
             flags.Add(TcpHealthFlag.TcpTimedWaitDelayLow);
-            verdict = Worst(verdict, TcpHealthVerdict.Suspicious);
+            verdict = Worst(verdict, TcpHealthVerdict.Info);
         }
 
         if (config.MaxUserPort is int mup && mup < 5000)

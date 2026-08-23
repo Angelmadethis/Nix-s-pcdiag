@@ -3,9 +3,10 @@ namespace PCDiag.Memory;
 public enum MemoryVerdict
 {
     Healthy = 0,
-    Suspicious = 1,
-    Warning = 2,
-    Critical = 3
+    Info = 1,
+    Suspicious = 2,
+    Warning = 3,
+    Critical = 4
 }
 
 public enum MemoryFlag
@@ -71,7 +72,16 @@ public static class MemoryClassifier
             else if (ap < options.AvailableSuspiciousFraction)
             {
                 flags.Add(MemoryFlag.LowAvailable);
-                verdict = Worst(verdict, MemoryVerdict.Suspicious);
+                // If commit ratio is healthy, low available memory is often just Windows using cache
+                if (commitRatio is double commitRatioValue && commitRatioValue < options.CommitSuspiciousRatio)
+                    verdict = Worst(verdict, MemoryVerdict.Info);
+                else
+                    verdict = Worst(verdict, MemoryVerdict.Suspicious);
+            }
+            else if (ap < 0.25)
+            {
+                flags.Add(MemoryFlag.LowAvailable);
+                verdict = Worst(verdict, MemoryVerdict.Info);
             }
 
             if (snapshot.AvailableBytes is long ab && ab < options.AbsoluteLowAvailableBytes)

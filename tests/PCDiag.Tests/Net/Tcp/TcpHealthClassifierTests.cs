@@ -116,11 +116,11 @@ public class TcpHealthClassifierTests
     }
 
     [Fact]
-    public void Classify_TimedWaitDelayLow_ShouldBeSuspicious()
+    public void Classify_TimedWaitDelayLow_ShouldBeInfo()
     {
         var result = TcpHealthClassifier.Classify(Stats(), Config(timedWaitDelay: 25), 0.001, Options);
 
-        Assert.Equal(TcpHealthVerdict.Suspicious, result.Verdict);
+        Assert.Equal(TcpHealthVerdict.Info, result.Verdict);
         Assert.Contains(TcpHealthFlag.TcpTimedWaitDelayLow, result.Flags);
     }
 
