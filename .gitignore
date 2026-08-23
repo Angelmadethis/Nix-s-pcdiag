@@ -27,3 +27,6 @@ Thumbs.db
 # Local settings (if you add a config later)
 appsettings.local.json
 pcdiag.json.local
+
+# OpenCode
+.opencode/
