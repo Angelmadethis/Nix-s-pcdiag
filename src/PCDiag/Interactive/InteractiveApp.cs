@@ -91,7 +91,7 @@ public static class InteractiveApp
                         await ShowFixFlow(ansi, fixes, systemInventory, cts.Token);
                         break;
                     case { Action: AppAction.Correlations }:
-                        await ShowCorrelations(ansi, correlations);
+                        await ShowCorrelations(ansi, correlations, cts.Token);
                         break;
                     case { Action: AppAction.Rerun }:
                     default:
@@ -233,8 +233,6 @@ public static class InteractiveApp
         var choices = new List<MenuChoice>();
         if (fixable.Count > 0)
             choices.Add(new MenuChoice(AppAction.Fix, $"Fix all problems ({fixable.Count})", fixable));
-        foreach (var finding in fixable)
-            choices.Add(new MenuChoice(AppAction.Fix, $"[[ FIX ]] {finding.Result.Name}", new[] { finding }));
         if (correlations.Count > 0)
             choices.Add(new MenuChoice(AppAction.Correlations, $"View correlations ({correlations.Count})"));
         choices.Add(new MenuChoice(AppAction.Details, "View check details"));
@@ -412,7 +410,7 @@ public static class InteractiveApp
         }
     }
 
-    private static Task ShowCorrelations(IAnsiConsole ansi, IReadOnlyList<DiagnosticCorrelation> correlations)
+    private static async Task ShowCorrelations(IAnsiConsole ansi, IReadOnlyList<DiagnosticCorrelation> correlations, CancellationToken token)
     {
         ansi.Clear();
         ansi.MarkupLine("[bold cyan]CORRELATION INSIGHTS[/]");
@@ -438,6 +436,6 @@ public static class InteractiveApp
         }
 
         ansi.MarkupLine("[grey]Press [bold green]ENTER[/] to return[/]");
-        return Task.CompletedTask;
+        await ansi.Input.ReadKeyAsync(true, token);
     }
 }

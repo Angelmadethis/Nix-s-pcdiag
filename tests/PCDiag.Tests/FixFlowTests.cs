@@ -57,37 +57,6 @@ public class FixFlowTests
     }
 
     [Fact]
-    public async Task ApplyFixFlow_PerFindingButton_ShouldApplyThatFinding()
-    {
-        var check = new FakeFixableCheck(
-            "NET-TEST-001",
-            FixTestResults.Finding("NET-TEST-001"),
-            resultAfterFix: FixTestResults.Healthy("NET-TEST-001"));
-        var fix = new FakeFix();
-        check.Fixes.Add(fix);
-
-        var console = new TestConsole().Interactive();
-        // start scan
-        console.Input.PushKey(ConsoleKey.Enter);
-        // menu: move from "Fix all problems (1)" down to the "[ FIX ] NET-TEST-001" button
-        console.Input.PushKey(ConsoleKey.DownArrow);
-        console.Input.PushKey(ConsoleKey.Enter);
-        // proposal: default = "[ Apply ]"
-        console.Input.PushKey(ConsoleKey.Enter);
-        // rescan (healthy now) -> menu; navigate to Exit
-        console.Input.PushKey(ConsoleKey.DownArrow);
-        console.Input.PushKey(ConsoleKey.DownArrow);
-        console.Input.PushKey(ConsoleKey.DownArrow);
-        console.Input.PushKey(ConsoleKey.Enter);
-
-        var exitCode = await InteractiveApp.RunAsync(console, StubInventory, new[] { check });
-
-        Assert.Equal(0, exitCode);
-        Assert.Equal(1, fix.ApplyCount);
-        Assert.Contains("[ FIX ] Fixable NET-TEST-001", console.Output);
-    }
-
-    [Fact]
     public async Task ApplyFixFlow_Cancel_ShouldNotApply()
     {
         var check = new FakeFixableCheck(
@@ -137,8 +106,7 @@ public class FixFlowTests
         console.Input.PushKey(ConsoleKey.Enter);
         // proposal: default = "[ Apply ]"
         console.Input.PushKey(ConsoleKey.Enter);
-        // rescan (still finding) -> menu still has fix options; navigate to Exit (6th item -> 5 downs)
-        console.Input.PushKey(ConsoleKey.DownArrow);
+        // rescan (still finding) -> menu still has fix all; navigate to Exit (5th item -> 4 downs)
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);

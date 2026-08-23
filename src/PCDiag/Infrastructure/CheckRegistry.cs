@@ -1,3 +1,4 @@
+using PCDiag.Checks.Gaming;
 using PCDiag.Checks.Hardware;
 using PCDiag.Checks.Network;
 using PCDiag.Checks.Performance;
@@ -31,7 +32,11 @@ public static class CheckRegistry
             new DriverLatencyCheck(),
             new MemoryCheck(),
             new PagefileCheck(),
-            new StorageCheck()
+            new StorageCheck(),
+            new PowerPlanCheck(),
+            new GraphicsSettingsCheck(),
+            new BackgroundProcessCheck(),
+            new ThermalThrottlingCheck()
         };
     }
 

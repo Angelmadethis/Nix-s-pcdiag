@@ -52,6 +52,7 @@ public sealed class CorrelationEngine
         new Rules.DnsDegradationRule(),
         new Rules.TcpStackCorruptionRule(),
         new Rules.HardwareNetworkLinkRule(),
-        new Rules.DiskMemoryPressureRule()
+        new Rules.DiskMemoryPressureRule(),
+        new Rules.GamingPerformanceRule()
     };
 }

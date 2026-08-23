@@ -29,7 +29,9 @@ public class InteractiveAppTests
     public async Task RunAsync_EnterKey_ShouldScanAndShowResults()
     {
         var console = new TestConsole().Interactive();
+        // Start scan
         console.Input.PushKey(ConsoleKey.Enter);
+        // Action menu: navigate to Exit (details, info, rerun, exit)
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);
@@ -61,10 +63,14 @@ public class InteractiveAppTests
     public async Task RunAsync_SystemInfo_ShouldPrintInventory()
     {
         var console = new TestConsole().Interactive();
+        // Start scan
         console.Input.PushKey(ConsoleKey.Enter);
+        // Action menu: DownArrow to System info, Enter to select
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.Enter);
+        // Return from system info
         console.Input.PushKey(ConsoleKey.Enter);
+        // Action menu: navigate to Exit
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);
         console.Input.PushKey(ConsoleKey.DownArrow);

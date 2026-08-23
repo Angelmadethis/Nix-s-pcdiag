@@ -105,3 +105,19 @@ internal sealed class UnavailableCheck : DiagnosticCheck
     protected override DiagnosticResult Run(DiagnosticContext context)
         => Unavailable("This check is not available in this environment.");
 }
+
+/// <summary>A check that cancels immediately when cancellation is requested.</summary>
+internal sealed class CancellingCheck : DiagnosticCheck
+{
+    public override string CheckId => "CANCEL-001";
+    public override string Name => "Cancelling Check";
+    public override DiagnosticCategory Category => DiagnosticCategory.Windows;
+    public override string Description => "Cancels immediately.";
+
+    protected override async Task<DiagnosticResult> RunAsync(DiagnosticContext context, CancellationToken cancellationToken)
+    {
+        await Task.Yield();
+        cancellationToken.ThrowIfCancellationRequested();
+        return TestResults.Healthy("CANCEL-001");
+    }
+}
