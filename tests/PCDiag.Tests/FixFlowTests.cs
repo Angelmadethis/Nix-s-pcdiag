@@ -141,4 +141,34 @@ public class FixFlowTests
         Assert.DoesNotContain("Fix all problems", console.Output);
         Assert.DoesNotContain("[ FIX ]", console.Output);
     }
+
+    [Fact]
+    public async Task ApplyFixFlow_ThrowingFix_ShouldNotCrashAndShowError()
+    {
+        var check = new FakeFixableCheck(
+            "NET-TEST-001",
+            FixTestResults.Finding("NET-TEST-001"));
+        var fix = new ThrowingFix();
+        check.Fixes.Add(fix);
+
+        var console = new TestConsole().Interactive();
+        // start scan
+        console.Input.PushKey(ConsoleKey.Enter);
+        // menu: default = "Fix all problems (1)"
+        console.Input.PushKey(ConsoleKey.Enter);
+        // proposal: default = "[ Apply ]"
+        console.Input.PushKey(ConsoleKey.Enter);
+        // after throwing fix, menu still has fix all; navigate to Exit (5th item -> 4 downs)
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.Enter);
+
+        var exitCode = await InteractiveApp.RunAsync(console, StubInventory, new[] { check });
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("failed unexpectedly", console.Output);
+        Assert.Contains("deliberate fix exception", console.Output);
+    }
 }

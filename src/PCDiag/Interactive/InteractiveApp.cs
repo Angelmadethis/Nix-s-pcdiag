@@ -354,8 +354,19 @@ public static class InteractiveApp
             var fixable = (IFixableCheck)check;
             foreach (var fix in fixes)
             {
-                var outcome = await new FixExecutor().ExecuteAsync(fixable, fix, context, result, token);
-                ShowFixOutcome(ansi, result, fix, outcome);
+                try
+                {
+                    var outcome = await new FixExecutor().ExecuteAsync(fixable, fix, context, result, token);
+                    ShowFixOutcome(ansi, result, fix, outcome);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    ansi.MarkupLine($"[red]Fix '{Markup.Escape(fix.Title)}' failed unexpectedly: {Markup.Escape(ex.Message)}[/]");
+                }
             }
         }
     }

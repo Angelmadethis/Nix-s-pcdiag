@@ -134,4 +134,69 @@ public class FixExecutorTests
         Assert.False(outcome.Applied);
         Assert.Equal("Nothing to apply.", outcome.Message);
     }
+
+    [Fact]
+    public async Task ApplyAsyncThrows_ShouldReturnFailureInsteadOfThrowing()
+    {
+        var check = new FakeFixableCheck("NET-TEST-001", FixTestResults.Finding("NET-TEST-001"));
+        var fix = new ThrowingFix();
+
+        var outcome = await Run(check, fix, FixTestResults.Finding("NET-TEST-001"));
+
+        Assert.False(outcome.Applied);
+        Assert.False(outcome.Resolved);
+        Assert.Contains("failed unexpectedly", outcome.Message);
+        Assert.Contains("deliberate fix exception", outcome.ErrorDetail);
+    }
+
+    [Fact]
+    public async Task VerifyAsyncThrows_ShouldReturnAppliedNotResolved()
+    {
+        var check = new FakeFixableCheck("NET-TEST-001", FixTestResults.Finding("NET-TEST-001"));
+        var fix = new ThrowingVerifyFix();
+
+        var outcome = await Run(check, fix, FixTestResults.Finding("NET-TEST-001"));
+
+        Assert.True(outcome.Applied);
+        Assert.False(outcome.Resolved);
+        Assert.Contains("still detects the issue", outcome.Message);
+    }
+
+    [Fact]
+    public async Task RecheckAfterFixThrows_ShouldReturnAppliedNotResolved()
+    {
+        var check = new ThrowingOnSecondExecuteCheck();
+        var fix = new FakeFix();
+        await check.ExecuteAsync(Ctx(), CancellationToken.None);
+
+        var outcome = await Run(check, fix, FixTestResults.Finding("RECHK-001"));
+
+        Assert.True(outcome.Applied);
+        Assert.False(outcome.Resolved);
+        Assert.Contains("still detects the issue", outcome.Message);
+    }
+
+    [Fact]
+    public async Task RecheckAfterFixReturnsError_ShouldReportNotResolved()
+    {
+        var check = new FakeFixableCheck("NET-TEST-001", FixTestResults.Finding("NET-TEST-001"),
+            resultAfterFix: new DiagnosticResult
+            {
+                CheckId = "NET-TEST-001",
+                Name = "Fixable NET-TEST-001",
+                Category = DiagnosticCategory.Network,
+                Severity = DiagnosticSeverity.Info,
+                Status = DiagnosticStatus.Error,
+                Summary = "Check failed after fix."
+            });
+        var fix = new FakeFix();
+        await check.ExecuteAsync(Ctx(), CancellationToken.None);
+
+        var outcome = await Run(check, fix, FixTestResults.Finding("NET-TEST-001"));
+
+        Assert.True(outcome.Applied);
+        Assert.False(outcome.Resolved);
+        Assert.NotNull(outcome.RecheckResult);
+        Assert.Equal(DiagnosticStatus.Error, outcome.RecheckResult!.Status);
+    }
 }

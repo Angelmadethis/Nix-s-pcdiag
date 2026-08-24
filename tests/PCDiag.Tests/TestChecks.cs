@@ -1,4 +1,6 @@
 using PCDiag.Core;
+using PCDiag.Fixes;
+using PCDiag.Tests.Fixes;
 
 namespace PCDiag.Tests;
 
@@ -119,5 +121,28 @@ internal sealed class CancellingCheck : DiagnosticCheck
         await Task.Yield();
         cancellationToken.ThrowIfCancellationRequested();
         return TestResults.Healthy("CANCEL-001");
+    }
+}
+
+/// <summary>A check that throws on the second ExecuteAsync call (for re-check-after-fix tests).</summary>
+internal sealed class ThrowingOnSecondExecuteCheck : DiagnosticCheck, IFixableCheck
+{
+    public override string CheckId => "RECHK-001";
+    public override string Name => "Throwing Recheck Check";
+    public override DiagnosticCategory Category => DiagnosticCategory.Network;
+    public override string Description => "Throws on second execution.";
+
+    public int ExecuteCount { get; private set; }
+    public DiagnosticResult FirstResult { get; set; } = FixTestResults.Finding("RECHK-001");
+    public List<DiagnosticFix> Fixes { get; } = new();
+
+    public IReadOnlyList<DiagnosticFix> GetFixes(DiagnosticResult result) => Fixes;
+
+    protected override Task<DiagnosticResult> RunAsync(DiagnosticContext context, CancellationToken cancellationToken)
+    {
+        ExecuteCount++;
+        if (ExecuteCount == 1)
+            return Task.FromResult(FirstResult);
+        throw new InvalidOperationException("deliberate recheck exception");
     }
 }

@@ -150,4 +150,19 @@ public class ScannerTests
         var result = Assert.Single(summary.Results);
         Assert.Equal(DiagnosticStatus.Unavailable, result.Status);
     }
+
+    [Fact]
+    public async Task ScanAsync_TimeoutAndCancellationBothRequested_ShouldPreferCancellation()
+    {
+        using var cts = new CancellationTokenSource();
+        var scanner = new Scanner(new IDiagnosticCheck[] { new SlowCheck() });
+        var context = new DiagnosticContext(
+            defaultTimeout: TimeSpan.FromMilliseconds(50),
+            cancellationToken: cts.Token);
+
+        var scanTask = scanner.ScanAsync(context);
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scanTask);
+    }
 }

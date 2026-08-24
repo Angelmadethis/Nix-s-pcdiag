@@ -2,7 +2,8 @@ namespace PCDiag.Inventory;
 
 /// <summary>
 /// Orchestrates all inventory providers and returns a single aggregate
-/// <see cref="SystemInventory"/>. Read-only; never modifies the system.
+/// <see cref="SystemInventory"/>. Each provider is isolated so a failure
+/// in one section does not prevent the rest from being collected.
 /// </summary>
 public static class SystemInventoryCollector
 {
@@ -10,10 +11,22 @@ public static class SystemInventoryCollector
     {
         return new SystemInventory
         {
-            System = SystemInfoProvider.Collect(),
-            Hardware = HardwareInfoProvider.Collect(),
-            Network = NetworkAdapterProvider.Collect(),
-            Windows = WindowsInfoProvider.Collect()
+            System = SafeCollect(() => SystemInfoProvider.Collect(), new OsInfo()),
+            Hardware = SafeCollect(() => HardwareInfoProvider.Collect(), new HardwareInfo()),
+            Network = SafeCollect(() => NetworkAdapterProvider.Collect(), new NetworkInfo()),
+            Windows = SafeCollect(() => WindowsInfoProvider.Collect(), new WindowsInfo())
         };
+    }
+
+    private static T SafeCollect<T>(Func<T> provider, T fallback) where T : class
+    {
+        try
+        {
+            return provider();
+        }
+        catch
+        {
+            return fallback;
+        }
     }
 }

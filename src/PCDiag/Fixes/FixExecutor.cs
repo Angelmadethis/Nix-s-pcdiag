@@ -36,7 +36,26 @@ public sealed class FixExecutor
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var apply = await fix.ApplyAsync(cancellationToken).ConfigureAwait(false);
+        FixApplyResult apply;
+        try
+        {
+            apply = await fix.ApplyAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new FixExecutionResult
+            {
+                Applied = false,
+                Resolved = false,
+                Message = $"{fix.Title} failed unexpectedly.",
+                ErrorDetail = ex.Message
+            };
+        }
+
         if (apply.Outcome != FixApplyOutcome.Applied)
         {
             return new FixExecutionResult
@@ -50,7 +69,19 @@ public sealed class FixExecutor
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var verified = await fix.VerifyAsync(cancellationToken).ConfigureAwait(false);
+        bool? verified;
+        try
+        {
+            verified = await fix.VerifyAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            verified = null;
+        }
 
         DiagnosticResult? recheck = null;
         if (verified is bool targeted)
@@ -65,7 +96,25 @@ public sealed class FixExecutor
             };
         }
 
-        recheck = await check.ExecuteAsync(context, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            recheck = await check.ExecuteAsync(context, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return new FixExecutionResult
+            {
+                Applied = true,
+                Resolved = false,
+                Message = $"{fix.Title} was applied but re-verification failed unexpectedly.",
+                ErrorDetail = "The diagnostic check threw an exception during re-verification."
+            };
+        }
+
         var resolved = IsResolved(recheck, original);
 
         return new FixExecutionResult

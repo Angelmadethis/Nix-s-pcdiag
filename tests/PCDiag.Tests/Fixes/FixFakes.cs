@@ -71,6 +71,49 @@ internal sealed class FakeFix : DiagnosticFix
         => _verify?.Invoke(cancellationToken) ?? base.VerifyAsync(cancellationToken);
 }
 
+/// <summary>A fix whose ApplyAsync always throws.</summary>
+internal sealed class ThrowingFix : DiagnosticFix
+{
+    private readonly Exception _exception;
+
+    public override string Id => "throwing-fix";
+    public override string Title => "Throwing fix";
+    public override string Problem => "A test problem.";
+    public override string Effect => "This fix always throws.";
+    public override FixRisk Risk => FixRisk.Low;
+
+    public ThrowingFix(Exception? exception = null)
+    {
+        _exception = exception ?? new InvalidOperationException("deliberate fix exception");
+    }
+
+    public override Task<FixApplyResult> ApplyAsync(CancellationToken cancellationToken = default)
+        => throw _exception;
+}
+
+/// <summary>A fix whose VerifyAsync always throws.</summary>
+internal sealed class ThrowingVerifyFix : DiagnosticFix
+{
+    private readonly Exception _exception;
+
+    public override string Id => "throwing-verify-fix";
+    public override string Title => "Throwing verify fix";
+    public override string Problem => "A test problem.";
+    public override string Effect => "This fix's verify always throws.";
+    public override FixRisk Risk => FixRisk.Low;
+
+    public ThrowingVerifyFix(Exception? exception = null)
+    {
+        _exception = exception ?? new InvalidOperationException("deliberate verify exception");
+    }
+
+    public override Task<FixApplyResult> ApplyAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new FixApplyResult { Outcome = FixApplyOutcome.Applied, Message = "Applied." });
+
+    public override Task<bool?> VerifyAsync(CancellationToken cancellationToken = default)
+        => throw _exception;
+}
+
 internal static class FixTestResults
 {
     public static DiagnosticResult Finding(string checkId, DiagnosticSeverity severity = DiagnosticSeverity.Suspicious)

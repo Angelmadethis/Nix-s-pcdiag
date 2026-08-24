@@ -83,4 +83,23 @@ public class InteractiveAppTests
         Assert.Contains("TEST-PC", console.Output);
         Assert.Contains("Windows 11 Pro", console.Output);
     }
+
+    [Fact]
+    public async Task RunAsync_ThrowingCheck_ShouldReturnZeroWithResults()
+    {
+        var console = new TestConsole().Interactive();
+        console.Input.PushKey(ConsoleKey.Enter);
+        // navigate to Exit
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.DownArrow);
+        console.Input.PushKey(ConsoleKey.Enter);
+
+        var exitCode = await InteractiveApp.RunAsync(console, StubInventory, new[] { new ThrowingCheck() });
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("SCAN RESULTS", console.Output);
+        Assert.Contains("THROW-001", console.Output);
+        Assert.Contains("error", console.Output, StringComparison.OrdinalIgnoreCase);
+    }
 }
