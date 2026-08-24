@@ -276,6 +276,16 @@ public static class InteractiveApp
         new TerminalRenderer().PrintDetailed(pick, correlations);
         ansi.WriteLine();
 
+        var reportPath = ReportGenerator.Generate(pick, correlations);
+        var reportPanel = new Panel(
+            new Markup($"[bold green]Report saved:[/] [grey]{Markup.Escape(reportPath)}[/]"))
+        {
+            Border = BoxBorder.Rounded,
+            Padding = new Padding(1, 0)
+        };
+        ansi.Write(reportPanel);
+        ansi.WriteLine();
+
         if (checks.FirstOrDefault(c => c.CheckId == pick.CheckId) is IFixableCheck fixable
             && fixable.GetFixes(pick) is { Count: > 0 } fixes)
         {
