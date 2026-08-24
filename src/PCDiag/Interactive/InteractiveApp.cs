@@ -118,8 +118,9 @@ public static class InteractiveApp
 
     private static void ShowTitle(IAnsiConsole ansi)
     {
-        ansi.Write(new FigletText("PCDiag").Color(Color.Cyan));
-        ansi.MarkupLine("[grey]Windows PC Diagnostic Tool[/]");
+        ansi.Write(new Rule($"[bold cyan]Nix's[/]") { Justification = Justify.Center });
+        ansi.Write(new FigletText("PCDiag").Color(Color.Cyan).Centered());
+        ansi.Write(new Rule("[bold cyan]Windows PC Diagnostic Tool[/]") { Justification = Justify.Center });
         var version = typeof(InteractiveApp).Assembly.GetName().Version?.ToString() ?? "unknown";
         ansi.MarkupLine($"[grey]Version {version}[/]");
         ansi.WriteLine();
@@ -378,7 +379,7 @@ public static class InteractiveApp
         {
             foreach (var fix in fixes)
             {
-                var glyph = result.Severity == DiagnosticSeverity.Critical ? "✕" : "⚠";
+                var glyph = SeverityStyling.GlyphFor(result.Severity);
                 var color = SeverityStyling.ColorFor(result.Severity).ToMarkup();
                 var risk = fix.Risk switch
                 {
@@ -434,8 +435,7 @@ public static class InteractiveApp
     private static async Task ShowCorrelations(IAnsiConsole ansi, IReadOnlyList<DiagnosticCorrelation> correlations, CancellationToken token)
     {
         ansi.Clear();
-        ansi.MarkupLine("[bold cyan]CORRELATION INSIGHTS[/]");
-        ansi.MarkupLine(new string('─', 60));
+        ansi.Write(new Rule("[bold cyan]CORRELATION INSIGHTS[/]") { Justification = Justify.Left });
         ansi.WriteLine();
 
         foreach (var corr in correlations)

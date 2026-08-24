@@ -71,7 +71,7 @@ public sealed class PowerPlanCheck : DiagnosticCheck
             return (PowerPlanVerdict.HighPerformance, DiagnosticSeverity.Healthy, DiagnosticStatus.Passed);
 
         if (name.Contains("Balanced", StringComparison.OrdinalIgnoreCase))
-            return (PowerPlanVerdict.Balanced, DiagnosticSeverity.Warning, DiagnosticStatus.Finding);
+            return (PowerPlanVerdict.Balanced, DiagnosticSeverity.Info, DiagnosticStatus.Finding);
 
         if (name.Contains("Power Saver", StringComparison.OrdinalIgnoreCase)
             || name.Contains("Power saver", StringComparison.OrdinalIgnoreCase)
@@ -89,7 +89,7 @@ public sealed class PowerPlanCheck : DiagnosticCheck
             PowerPlanVerdict.HighPerformance =>
                 "High Performance power plan is active — good for gaming.",
             PowerPlanVerdict.Balanced =>
-                "Balanced power plan is active — CPU frequency may drop during gameplay, causing frame drops.",
+                "Balanced power plan is active — modern Windows handles this well for gaming, but High Performance is optimal.",
             PowerPlanVerdict.PowerSaver =>
                 "Power Saver power plan is active — significant CPU throttling is likely during gaming.",
             _ => $"Power plan is \"{planName ?? "unknown"}\" — gaming impact is unclear for this plan."
@@ -107,9 +107,9 @@ public sealed class PowerPlanCheck : DiagnosticCheck
         if (verdict == PowerPlanVerdict.Balanced)
         {
             parts.Add(
-                "The Balanced plan reduces CPU frequency when load is low and ramps up under load. " +
-                "This transition can cause brief frame drops when gaming workload spikes, " +
-                "especially in CPU-bound scenarios. Switching to High Performance eliminates this transition.");
+                "The Balanced plan on modern Windows (10/11) uses aggressive turbo boost and performs " +
+                "nearly identically to High Performance for most gaming workloads. High Performance " +
+                "may offer marginally more consistent frame delivery in CPU-bound scenarios.");
         }
         else if (verdict == PowerPlanVerdict.PowerSaver)
         {
@@ -165,20 +165,6 @@ public sealed class PowerPlanCheck : DiagnosticCheck
 
     private static IReadOnlyList<DiagnosticRecommendation> BuildRecommendations(PowerPlanVerdict verdict)
     {
-        if (verdict == PowerPlanVerdict.Balanced)
-        {
-            return new[]
-            {
-                new DiagnosticRecommendation
-                {
-                    Text = "Switch to the High Performance power plan for consistent gaming performance. " +
-                           "This prevents CPU frequency transitions that can cause frame drops.",
-                    RequiresAdmin = false,
-                    Priority = 1
-                }
-            };
-        }
-
         if (verdict == PowerPlanVerdict.PowerSaver)
         {
             return new[]

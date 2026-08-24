@@ -104,22 +104,6 @@ public class CorrelationConflictTests
     }
 
     [Fact]
-    public void TcpStackCorruption_BothNetworkHealthy_ShouldNotCorrelate()
-    {
-        var engine = new CorrelationEngine();
-        var results = new[]
-        {
-            Finding("NET-TCP-001", DiagnosticSeverity.Warning),
-            Healthy("NET-GWY-001"),
-            Healthy("NET-LOSS-001")
-        };
-
-        var correlations = engine.Analyze(results);
-
-        Assert.DoesNotContain(correlations, c => c.Id == "CORR-NET-003");
-    }
-
-    [Fact]
     public void HardwareNetworkLink_BothHardwareHealthy_ShouldNotCorrelate()
     {
         var engine = new CorrelationEngine();

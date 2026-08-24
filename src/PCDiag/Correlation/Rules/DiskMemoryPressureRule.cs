@@ -24,10 +24,6 @@ public sealed class DiskMemoryPressureRule : ICorrelationRule
         if (disk.Severity < DiagnosticSeverity.Warning || memory.Severity < DiagnosticSeverity.Warning)
             return Array.Empty<DiagnosticCorrelation>();
 
-        // Conflict: if either is healthy, the other is an isolated issue
-        if (disk.Severity == DiagnosticSeverity.Healthy || memory.Severity == DiagnosticSeverity.Healthy)
-            return Array.Empty<DiagnosticCorrelation>();
-
         var involved = new[] { disk, memory };
         var worst = involved.MaxBy(r => r.Severity)!;
         var minConfidence = involved.Min(r => r.Confidence);

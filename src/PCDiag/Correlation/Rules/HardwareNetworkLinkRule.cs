@@ -33,10 +33,6 @@ public sealed class HardwareNetworkLinkRule : ICorrelationRule
         if (hwFindings.Count == 0 || netFindings.Count == 0)
             return Array.Empty<DiagnosticCorrelation>();
 
-        // Conflict: if hardware is healthy, network issues are not hardware-related
-        if (whea?.Severity == DiagnosticSeverity.Healthy && driver?.Severity == DiagnosticSeverity.Healthy)
-            return Array.Empty<DiagnosticCorrelation>();
-
         var involved = new List<DiagnosticResult>();
         involved.AddRange(hwFindings);
         involved.AddRange(netFindings);

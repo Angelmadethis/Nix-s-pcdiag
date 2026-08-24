@@ -33,12 +33,12 @@ public class BackgroundProcessCheckTests
     public async Task SingleHighCpu_ShouldBeWarning()
     {
         var check = new BackgroundProcessCheck(Source(
-            topCpu: new[] { Proc("bad.exe", cpu: 60) }));
+            topCpu: new[] { Proc("bad.exe", cpu: 65) }));
         var result = await check.ExecuteAsync(Ctx());
 
         Assert.Equal(DiagnosticSeverity.Warning, result.Severity);
         Assert.Contains("bad.exe", result.Summary);
-        Assert.Contains("60%", result.Summary);
+        Assert.Contains("65%", result.Summary);
     }
 
     [Fact]
@@ -47,9 +47,9 @@ public class BackgroundProcessCheckTests
         var check = new BackgroundProcessCheck(Source(
             topCpu: new[]
             {
-                Proc("a.exe", cpu: 30),
-                Proc("b.exe", cpu: 35),
-                Proc("c.exe", cpu: 28)
+                Proc("a.exe", cpu: 45),
+                Proc("b.exe", cpu: 50),
+                Proc("c.exe", cpu: 42)
             }));
         var result = await check.ExecuteAsync(Ctx());
 
@@ -117,7 +117,7 @@ public class BackgroundProcessCheckTests
     public async Task HighCpu_ShouldHaveRecommendation()
     {
         var check = new BackgroundProcessCheck(Source(
-            topCpu: new[] { Proc("bad.exe", cpu: 60) }));
+            topCpu: new[] { Proc("bad.exe", cpu: 65) }));
         var result = await check.ExecuteAsync(Ctx());
 
         Assert.NotEmpty(result.Recommendations);

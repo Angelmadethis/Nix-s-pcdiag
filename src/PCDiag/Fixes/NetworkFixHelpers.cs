@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using PCDiag.Core;
 
 namespace PCDiag.Fixes;
@@ -8,9 +9,12 @@ namespace PCDiag.Fixes;
 /// </summary>
 internal static class NetworkFixHelpers
 {
+    private static readonly Regex SafeAdapterNamePattern = new(@"^[a-zA-Z0-9 _\-]+$", RegexOptions.Compiled);
+
     /// <summary>
     /// Reads the "Active Adapter" evidence row (formatted as "Name (ip1, ip2)") and
-    /// returns just the adapter name, or null when the evidence is missing.
+    /// returns just the adapter name, or null when the evidence is missing or contains
+    /// characters that could be used for command injection.
     /// </summary>
     public static string? GetActiveAdapterName(DiagnosticResult result)
     {
@@ -19,7 +23,12 @@ internal static class NetworkFixHelpers
             return null;
 
         var separator = row.Value.IndexOf(" (", StringComparison.Ordinal);
-        return separator > 0 ? row.Value[..separator] : row.Value;
+        var name = separator > 0 ? row.Value[..separator] : row.Value;
+
+        if (string.IsNullOrWhiteSpace(name) || !SafeAdapterNamePattern.IsMatch(name))
+            return null;
+
+        return name;
     }
 
     /// <summary>

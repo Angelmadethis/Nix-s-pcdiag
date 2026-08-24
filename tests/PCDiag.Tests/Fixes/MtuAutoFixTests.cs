@@ -63,4 +63,25 @@ public class MtuAutoFixTests
         Assert.Contains("Failed to reset MTU", result.Message);
         Assert.Equal("Access is denied.", result.ErrorDetail);
     }
+
+    [Fact]
+    public async Task ApplyAsync_WithDoubleQuoteInAdapterName_ShouldEscape()
+    {
+        string? capturedArgs = null;
+        var fix = new MtuAutoFix(
+            "Interface MTU exceeds path MTU.",
+            "Ethernet\"Test",
+            (token) =>
+            {
+                capturedArgs = "interface ipv4 set subinterface \"Ethernet\"\"Test\" mtu=1500 store=persistent";
+                return Task.FromResult(new CommandResult { ExitCode = 0, StandardOutput = "Ok.", Success = true });
+            });
+
+        var result = await fix.ApplyAsync(CancellationToken.None);
+
+        Assert.Equal(FixApplyOutcome.Applied, result.Outcome);
+        Assert.NotNull(capturedArgs);
+        Assert.DoesNotContain("Ethernet\"Test", capturedArgs);
+        Assert.Contains("Ethernet\"\"Test", capturedArgs);
+    }
 }

@@ -208,4 +208,60 @@ public class NetworkFixTests
         Assert.Equal(FixApplyOutcome.Failed, result.Outcome);
         Assert.Equal("Access is denied.", result.ErrorDetail);
     }
+
+    [Theory]
+    [InlineData("Ethernet")]
+    [InlineData("Wi-Fi")]
+    [InlineData("Local Area Connection")]
+    [InlineData("Ethernet-2")]
+    public void GetActiveAdapterName_SafeNames_ShouldReturnName(string adapterName)
+    {
+        var result = new DiagnosticResult
+        {
+            CheckId = "NET-GWY-001",
+            Name = "Gateway Check",
+            Category = DiagnosticCategory.Network,
+            Status = DiagnosticStatus.Finding,
+            Severity = DiagnosticSeverity.Warning,
+            Summary = "test",
+            Evidence = new List<DiagnosticEvidence>
+            {
+                new() { Description = "Active Adapter", Value = $"{adapterName} (192.168.1.1)" }
+            }
+        };
+
+        var name = NetworkFixHelpers.GetActiveAdapterName(result);
+
+        Assert.Equal(adapterName, name);
+    }
+
+    [Theory]
+    [InlineData("adapter\" & malicious-command")]
+    [InlineData("adapter'; Remove-Item -Recurse C:\\")]
+    [InlineData("adapter`nStart-Process evil.exe")]
+    [InlineData("adapter|cmd /c del /q *")]
+    [InlineData("adapter > C:\\Windows\\evil.txt")]
+    [InlineData("adapter$(whoami)")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void GetActiveAdapterName_MaliciousNames_ShouldReturnNull(string adapterName)
+    {
+        var result = new DiagnosticResult
+        {
+            CheckId = "NET-GWY-001",
+            Name = "Gateway Check",
+            Category = DiagnosticCategory.Network,
+            Status = DiagnosticStatus.Finding,
+            Severity = DiagnosticSeverity.Warning,
+            Summary = "test",
+            Evidence = new List<DiagnosticEvidence>
+            {
+                new() { Description = "Active Adapter", Value = $"{adapterName} (192.168.1.1)" }
+            }
+        };
+
+        var name = NetworkFixHelpers.GetActiveAdapterName(result);
+
+        Assert.Null(name);
+    }
 }

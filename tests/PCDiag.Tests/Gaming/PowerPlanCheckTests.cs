@@ -35,16 +35,16 @@ public class PowerPlanCheckTests
     }
 
     [Fact]
-    public async Task Balanced_ShouldBeWarning()
+    public async Task Balanced_ShouldBeInfo()
     {
         var check = new PowerPlanCheck(Source("Balanced", "GUID-3"));
         var result = await check.ExecuteAsync(Ctx());
 
-        Assert.Equal(DiagnosticSeverity.Warning, result.Severity);
+        Assert.Equal(DiagnosticSeverity.Info, result.Severity);
         Assert.Equal(DiagnosticStatus.Finding, result.Status);
         Assert.Contains("Balanced", result.Summary);
-        Assert.Contains("CPU frequency", result.Detail);
-        Assert.NotEmpty(result.Recommendations);
+        Assert.Contains("modern Windows", result.Detail);
+        Assert.Empty(result.Recommendations);
     }
 
     [Fact]
@@ -99,13 +99,12 @@ public class PowerPlanCheckTests
     }
 
     [Fact]
-    public async Task Balanced_ShouldHaveRecommendation()
+    public async Task Balanced_ShouldHaveNoRecommendation()
     {
         var check = new PowerPlanCheck(Source("Balanced"));
         var result = await check.ExecuteAsync(Ctx());
 
-        Assert.NotEmpty(result.Recommendations);
-        Assert.Contains(result.Recommendations, r => r.Text.Contains("High Performance"));
+        Assert.Empty(result.Recommendations);
     }
 
     [Fact]

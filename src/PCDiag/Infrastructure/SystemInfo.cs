@@ -39,7 +39,7 @@ public static class SystemInfo
         try
         {
             // Use WMI via COM interop to avoid System.Management dependency
-            var searcher = new System.Management.ManagementObjectSearcher(
+            using var searcher = new System.Management.ManagementObjectSearcher(
                 "SELECT TotalPhysicalMemory FROM Win32_ComputerSystem");
             foreach (var obj in searcher.Get())
             {

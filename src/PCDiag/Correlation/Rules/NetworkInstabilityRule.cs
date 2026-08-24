@@ -22,11 +22,6 @@ public sealed class NetworkInstabilityRule : ICorrelationRule
         if (gateway is null || packetLoss is null || tcp is null)
             return Array.Empty<DiagnosticCorrelation>();
 
-        // Conflict check: if gateway is healthy, the pattern does not apply
-        // (healthy gateway + packet loss = ISP or internet-side issue, not local instability)
-        if (gateway.Severity == DiagnosticSeverity.Healthy)
-            return Array.Empty<DiagnosticCorrelation>();
-
         var involved = new[] { gateway, packetLoss, tcp };
         var worst = involved.MaxBy(r => r.Severity)!;
         var minConfidence = involved.Min(r => r.Confidence);

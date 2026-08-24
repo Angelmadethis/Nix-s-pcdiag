@@ -97,7 +97,7 @@ public sealed class TerminalRenderer
     {
         var style = StyleFor(result.Severity);
         WriteColored($"  {style.Badge(_plain),-12}", style.Color);
-        _output.Write($" {check.CheckId,-12} {check.Name,-30} ");
+        _output.Write($" {check.CheckId,-12} {check.Name,-34} ");
         WriteColored(result.Status.ToString().ToUpperInvariant(), ConsoleColor.Gray);
         _output.WriteLine($"  {result.Duration.TotalMilliseconds:F0}ms  [elapsed {scanElapsed.TotalSeconds:F1}s]");
     }
@@ -211,7 +211,7 @@ public sealed class TerminalRenderer
             WriteLineColored($"  {category.Key.ToString().ToUpperInvariant()}", ConsoleColor.White);
             foreach (var check in category.OrderBy(c => c.CheckId))
             {
-                _output.Write($"    {check.CheckId,-12} {check.Name,-30}");
+                _output.Write($"    {check.CheckId,-12} {check.Name,-34}");
                 if (check.RequiresAdmin)
                     WriteColored(" [admin]", ConsoleColor.DarkYellow);
                 _output.WriteLine();

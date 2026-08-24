@@ -58,11 +58,11 @@ public sealed class BackgroundProcessCheck : DiagnosticCheck
     private static ProcessAssessment Classify(BackgroundProcessSnapshot snapshot)
     {
         var highCpuProcesses = snapshot.TopCpuProcesses
-            .Where(p => p.CpuPercent.HasValue && p.CpuPercent.Value > 25)
+            .Where(p => p.CpuPercent.HasValue && p.CpuPercent.Value > 40)
             .ToList();
 
         var veryHighCpuProcesses = snapshot.TopCpuProcesses
-            .Where(p => p.CpuPercent.HasValue && p.CpuPercent.Value > 50)
+            .Where(p => p.CpuPercent.HasValue && p.CpuPercent.Value > 60)
             .ToList();
 
         var highMemoryProcesses = snapshot.TopMemoryProcesses
@@ -112,7 +112,7 @@ public sealed class BackgroundProcessCheck : DiagnosticCheck
                 return $"High CPU process detected: {top.Name} ({top.CpuPercent}% CPU) — likely interfering with gaming.";
 
             case ProcessVerdict.MultipleHighCpu:
-                return $"{assessment.HighCpuProcesses.Count} processes using >25% CPU each — combined load may cause frame drops.";
+                return $"{assessment.HighCpuProcesses.Count} processes using >40% CPU each — combined load may cause frame drops.";
 
             case ProcessVerdict.ModerateCpu:
                 return $"{assessment.HighCpuProcesses.Count} process(es) with elevated CPU usage detected.";
@@ -137,13 +137,13 @@ public sealed class BackgroundProcessCheck : DiagnosticCheck
         if (assessment.VeryHighCpuProcesses.Count > 0)
         {
             parts.Add(
-                "A process using more than 50% CPU is very likely to cause frame drops and input latency during gaming. " +
+                "A process using more than 60% CPU is very likely to cause frame drops and input latency during gaming. " +
                 "Check if this process can be closed, paused, or its priority lowered.");
         }
         else if (assessment.HighCpuProcesses.Count >= 3)
         {
             parts.Add(
-                "Multiple processes with elevated CPU usage create contention for processor time. " +
+                "Multiple processes with elevated CPU usage (>40%) create contention for processor time. " +
                 "Even if no single process is dominant, the combined load can cause frame drops.");
         }
 

@@ -28,10 +28,6 @@ public sealed class DnsDegradationRule : ICorrelationRule
         if (gateway.Severity < DiagnosticSeverity.Suspicious)
             return Array.Empty<DiagnosticCorrelation>();
 
-        // Conflict: if gateway is healthy, DNS problems are likely DNS-server-side, not upstream
-        if (gateway.Severity == DiagnosticSeverity.Healthy)
-            return Array.Empty<DiagnosticCorrelation>();
-
         var involved = new[] { dns, gateway };
         var worst = involved.MaxBy(r => r.Severity)!;
         var minConfidence = involved.Min(r => r.Confidence);

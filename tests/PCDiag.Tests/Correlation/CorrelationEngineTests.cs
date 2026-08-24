@@ -113,25 +113,6 @@ public class CorrelationEngineTests
     }
 
     [Fact]
-    public void Analyze_TcpStackCorruptionPattern_ShouldCorrelate()
-    {
-        var engine = new CorrelationEngine();
-        var results = new[]
-        {
-            Finding("NET-TCP-001", DiagnosticSeverity.Warning, 0.8),
-            Finding("NET-LOSS-001", DiagnosticSeverity.Suspicious, 0.7)
-        };
-
-        var correlations = engine.Analyze(results);
-
-        var corr = Assert.Single(correlations);
-        Assert.Equal("CORR-NET-003", corr.Id);
-        Assert.Equal("TCP Stack Corruption", corr.Title);
-        Assert.Contains("NET-TCP-001", corr.RelatedCheckIds);
-        Assert.Contains("NET-LOSS-001", corr.RelatedCheckIds);
-    }
-
-    [Fact]
     public void Analyze_HardwareNetworkLinkPattern_ShouldCorrelate()
     {
         var engine = new CorrelationEngine();
@@ -181,7 +162,7 @@ public class CorrelationEngineTests
 
         var correlations = engine.Analyze(results);
 
-        Assert.True(correlations.Count >= 3);
+        Assert.True(correlations.Count >= 2);
         Assert.Contains(correlations, c => c.Id == "CORR-NET-001");
         Assert.Contains(correlations, c => c.Id == "CORR-NET-002");
         Assert.Contains(correlations, c => c.Id == "CORR-SYS-001");

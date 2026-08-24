@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PCDiag.Infrastructure;
 
 namespace PCDiag.Core;
 
@@ -28,6 +29,7 @@ public sealed class Scanner
         Action<IDiagnosticCheck, DiagnosticResult>? onCheckCompleted = null)
     {
         var stopwatch = Stopwatch.StartNew();
+        WmiQuery.ClearCache();
 
         var applicable = _checks.Where(c => AppliesInMode(c, context)).ToList();
         var results = new List<DiagnosticResult>(applicable.Count);
@@ -64,6 +66,7 @@ public sealed class Scanner
             return null;
 
         context.CancellationToken.ThrowIfCancellationRequested();
+        WmiQuery.ClearCache();
 
         if (check.RequiresAdmin && !context.IsAdministrator)
             return PermissionDeniedResult(check);

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using PCDiag.Core;
 using PCDiag.Correlation;
 
@@ -13,6 +14,8 @@ public static class ReportGenerator
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         "Documents", "pcdiag-reports");
 
+    private static readonly Regex UnsafeFileNameChars = new(@"[^a-zA-Z0-9_\-]", RegexOptions.Compiled);
+
     /// <summary>
     /// Write a full diagnostic report to a text file and return the file path.
     /// </summary>
@@ -21,7 +24,8 @@ public static class ReportGenerator
         Directory.CreateDirectory(ReportsDir);
 
         var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-        var fileName = $"{result.CheckId}_{timestamp}.txt";
+        var safeCheckId = UnsafeFileNameChars.Replace(result.CheckId, "_");
+        var fileName = $"{safeCheckId}_{timestamp}.txt";
         var filePath = Path.Combine(ReportsDir, fileName);
 
         var sb = new StringBuilder();

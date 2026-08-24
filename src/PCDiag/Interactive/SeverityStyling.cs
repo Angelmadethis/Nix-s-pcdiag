@@ -27,18 +27,20 @@ public static class SeverityStyling
 
     public static string BadgeFor(DiagnosticSeverity severity)
     {
-        var glyph = severity switch
-        {
-            DiagnosticSeverity.Healthy => "✓",
-            DiagnosticSeverity.Info => "ℹ",
-            DiagnosticSeverity.Suspicious => "⚠",
-            DiagnosticSeverity.Warning => "⚠",
-            DiagnosticSeverity.Critical => "✕",
-            _ => "?"
-        };
+        var glyph = GlyphFor(severity);
         var color = ColorFor(severity).ToMarkup();
         return $"[{color}]{glyph} {severity.ToString().ToUpperInvariant()}[/]";
     }
+
+    public static string GlyphFor(DiagnosticSeverity severity) => severity switch
+    {
+        DiagnosticSeverity.Healthy => "✓",
+        DiagnosticSeverity.Info => "ℹ",
+        DiagnosticSeverity.Suspicious => "⚠",
+        DiagnosticSeverity.Warning => "⚠",
+        DiagnosticSeverity.Critical => "✕",
+        _ => "?"
+    };
 
     public static Color RiskScoreColor(int score) => score switch
     {

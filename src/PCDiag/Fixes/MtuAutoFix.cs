@@ -17,7 +17,7 @@ public sealed class MtuAutoFix : DiagnosticFix
         Problem = problem;
         AdapterName = adapterName;
         _run = run ?? (token => CommandRunner.RunAsync("netsh",
-            $"interface ipv4 set subinterface \"{adapterName}\" mtu=1500 store=persistent",
+            $"interface ipv4 set subinterface \"{EscapeDoubleQuotes(adapterName)}\" mtu=1500 store=persistent",
             cancellationToken: token));
     }
 
@@ -32,6 +32,8 @@ public sealed class MtuAutoFix : DiagnosticFix
     public override FixRisk Risk => FixRisk.Low;
     public override bool RequiresAdmin => true;
     public string AdapterName { get; }
+
+    private static string EscapeDoubleQuotes(string value) => value.Replace("\"", "\"\"");
 
     public override async Task<FixApplyResult> ApplyAsync(CancellationToken cancellationToken = default)
     {

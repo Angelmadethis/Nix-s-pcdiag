@@ -22,7 +22,7 @@ public sealed class InventoryRenderer
     {
         _output.WriteLine();
         WriteLine("PCDIAG SYSTEM INFORMATION", ConsoleColor.White);
-        _output.WriteLine("================================");
+        _output.WriteLine("────────────────────────────────────────");
         _output.WriteLine();
 
         PrintSystem(inventory.System);

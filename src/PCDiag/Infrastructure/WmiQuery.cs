@@ -6,21 +6,49 @@ namespace PCDiag.Infrastructure;
 /// Safe wrapper around WMI/CIM queries.
 /// Never throws: permission limitations, missing classes, and malformed rows
 /// are treated as empty results so providers can degrade gracefully.
+/// Results are cached per (wql, scope) within a scan run to avoid duplicate WMI calls.
 /// </summary>
 public static class WmiQuery
 {
+    private static readonly Dictionary<(string Wql, string Scope), IReadOnlyList<ManagementBaseObject>> s_cache = new();
+    private static readonly object s_lock = new();
+
+    /// <summary>
+    /// Clear the query cache. Call between scan runs to avoid stale data.
+    /// </summary>
+    public static void ClearCache()
+    {
+        lock (s_lock)
+        {
+            s_cache.Clear();
+        }
+    }
+
     /// <summary>
     /// Run a WQL query and return its rows. Returns an empty collection on any failure.
+    /// Results are cached for duplicate calls within the same scan run.
     /// </summary>
     public static IReadOnlyList<ManagementBaseObject> Query(string wql, string scope = "root\\cimv2")
     {
+        var key = (wql, scope);
+        lock (s_lock)
+        {
+            if (s_cache.TryGetValue(key, out var cached))
+                return cached;
+        }
+
         try
         {
-            var searcher = new ManagementObjectSearcher(scope, wql);
+            using var searcher = new ManagementObjectSearcher(scope, wql);
             var results = new List<ManagementBaseObject>();
             foreach (ManagementBaseObject obj in searcher.Get())
             {
                 results.Add(obj);
+            }
+
+            lock (s_lock)
+            {
+                s_cache[key] = results;
             }
             return results;
         }

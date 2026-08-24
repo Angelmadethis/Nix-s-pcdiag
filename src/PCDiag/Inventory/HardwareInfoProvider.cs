@@ -11,39 +11,20 @@ public static class HardwareInfoProvider
 {
     public static HardwareInfo Collect()
     {
+        var cpuRow = WmiQuery.Query("SELECT Name, NumberOfCores, MaxClockSpeed FROM Win32_Processor").FirstOrDefault();
+
         return new HardwareInfo
         {
-            CpuModel = GetCpuModel(),
-            LogicalProcessors = GetLogicalProcessors(),
-            PhysicalCores = GetPhysicalCores(),
-            MaxClockSpeedMHz = GetMaxClockSpeedMHz(),
+            CpuModel = cpuRow is null ? null : WmiQuery.GetString(cpuRow, "Name"),
+            LogicalProcessors = Safe(() => Environment.ProcessorCount),
+            PhysicalCores = cpuRow is null ? null : WmiQuery.GetInt32(cpuRow, "NumberOfCores"),
+            MaxClockSpeedMHz = cpuRow is null ? null : WmiQuery.GetInt32(cpuRow, "MaxClockSpeed"),
             RamBytes = GetRamBytes(),
             Gpus = GetGpus(),
             StorageDevices = GetStorageDevices(),
             Motherboard = GetMotherboard(),
             Bios = GetBios()
         };
-    }
-
-    private static string? GetCpuModel()
-    {
-        var row = WmiQuery.Query("SELECT Name FROM Win32_Processor").FirstOrDefault();
-        return row is null ? null : WmiQuery.GetString(row, "Name");
-    }
-
-    private static int? GetLogicalProcessors()
-        => Safe(() => Environment.ProcessorCount);
-
-    private static int? GetPhysicalCores()
-    {
-        var row = WmiQuery.Query("SELECT NumberOfCores FROM Win32_Processor").FirstOrDefault();
-        return row is null ? null : WmiQuery.GetInt32(row, "NumberOfCores");
-    }
-
-    private static long? GetMaxClockSpeedMHz()
-    {
-        var row = WmiQuery.Query("SELECT MaxClockSpeed FROM Win32_Processor").FirstOrDefault();
-        return row is null ? null : WmiQuery.GetInt32(row, "MaxClockSpeed");
     }
 
     private static long GetRamBytes()
